@@ -1,1 +1,36 @@
-/target
+# Rust / Cargo
+/target/
+**/*.rs.bk
+
+# RustRover / JetBrains
+.idea/
+*.iml
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Password vaults and sensitive data
+/vaults/
+/data/
+/secrets/
+/backups/
+*.vault
+*.enc
+*.key
+*.pem
+
+# Logs
+/logs/
+*.log
+
+# Temporary files
+*.tmp
+*.bak
+*.swp
