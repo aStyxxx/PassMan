@@ -10,11 +10,7 @@ pub struct PasswordEntry {
 }
 
 impl PasswordEntry {
-    pub fn new(
-        service: String,
-        username: String,
-        password: String,
-    ) -> Self {
+    pub fn new(service: String, username: String, password: String) -> Self {
         Self {
             id: Uuid::new_v4(),
             service,
