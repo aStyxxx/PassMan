@@ -5,7 +5,7 @@ use uuid::Uuid;
 
 #[derive(Deserialize, Serialize)]
 pub struct Vault {
-    pub entries: Vec<PasswordEntry>,
+    entries: Vec<PasswordEntry>,
 }
 
 impl Vault {
@@ -15,8 +15,16 @@ impl Vault {
         }
     }
 
-    pub fn add_entry(&mut self, entry: PasswordEntry) {
+    pub fn add_entry(&mut self, entry: PasswordEntry) -> Result<(), VaultError> {
+        Self::validate_fields(
+            &entry.service,
+            &entry.username,
+            &entry.password,
+        )?;
+
         self.entries.push(entry);
+
+        Ok(())
     }
 
     pub fn list_entries(&self) -> &[PasswordEntry] {
@@ -42,17 +50,7 @@ impl Vault {
         username: String,
         password: String,
     ) -> Result<(), VaultError> {
-        if service.trim().is_empty() {
-            return Err(VaultError::EmptyService);
-        }
-
-        if username.trim().is_empty() {
-            return Err(VaultError::EmptyUsername);
-        }
-
-        if password.trim().is_empty() {
-            return Err(VaultError::EmptyPassword);
-        }
+        Self::validate_fields(&service, &username, &password)?;
 
         let entry = self.find_entry_mut(id).ok_or(VaultError::EntryNotFound)?;
 
@@ -71,6 +69,26 @@ impl Vault {
             .ok_or(VaultError::EntryNotFound)?;
 
         self.entries.remove(index);
+
+        Ok(())
+    }
+
+    fn validate_fields(
+        service: &str,
+        username: &str,
+        password: &str,
+    ) -> Result<(), VaultError> {
+        if service.trim().is_empty() {
+            return Err(VaultError::EmptyService);
+        }
+
+        if username.trim().is_empty() {
+            return Err(VaultError::EmptyUsername);
+        }
+
+        if password.trim().is_empty() {
+            return Err(VaultError::EmptyPassword);
+        }
 
         Ok(())
     }
