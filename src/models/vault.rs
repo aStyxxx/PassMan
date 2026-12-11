@@ -85,3 +85,9 @@ impl Vault {
         Ok(())
     }
 }
+
+impl Default for Vault {
+    fn default() -> Self {
+        Self::new()
+    }
+}
