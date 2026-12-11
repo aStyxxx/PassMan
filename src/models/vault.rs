@@ -16,11 +16,7 @@ impl Vault {
     }
 
     pub fn add_entry(&mut self, entry: PasswordEntry) -> Result<(), VaultError> {
-        Self::validate_fields(
-            &entry.service,
-            &entry.username,
-            &entry.password,
-        )?;
+        Self::validate_fields(&entry.service, &entry.username, &entry.password)?;
 
         self.entries.push(entry);
 
@@ -39,7 +35,7 @@ impl Vault {
         self.entries.iter().find(|entry| entry.id == id)
     }
 
-    pub fn find_entry_mut(&mut self, id: Uuid) -> Option<&mut PasswordEntry> {
+    fn find_entry_mut(&mut self, id: Uuid) -> Option<&mut PasswordEntry> {
         self.entries.iter_mut().find(|entry| entry.id == id)
     }
 
@@ -73,11 +69,7 @@ impl Vault {
         Ok(())
     }
 
-    fn validate_fields(
-        service: &str,
-        username: &str,
-        password: &str,
-    ) -> Result<(), VaultError> {
+    fn validate_fields(service: &str, username: &str, password: &str) -> Result<(), VaultError> {
         if service.trim().is_empty() {
             return Err(VaultError::EmptyService);
         }
@@ -91,5 +83,11 @@ impl Vault {
         }
 
         Ok(())
+    }
+}
+
+impl Default for Vault {
+    fn default() -> Self {
+        Self::new()
     }
 }

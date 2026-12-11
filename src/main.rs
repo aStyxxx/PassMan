@@ -14,7 +14,10 @@ fn main() {
     let id = entry.id;
 
     // CREATE
-    vault.add_entry(entry);
+    match vault.add_entry(entry) {
+        Ok(()) => println!("Entry added successfully"),
+        Err(e) => eprintln!("Failed to add entry: {:?}", e),
+    }
     println!("Total entries: {}", vault.count());
 
     // READ
