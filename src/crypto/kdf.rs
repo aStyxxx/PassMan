@@ -23,7 +23,7 @@ pub fn derive_key(master_password: &[u8], salt: &[u8; 16]) -> Result<[u8; 32], a
     let argon2 = configure_argon2()?;
     let mut key = [0u8; KEY_LENGTH];
 
-    argon2.hash_password_into(master_password, salt, &mut key,)?;
+    argon2.hash_password_into(master_password, salt, &mut key)?;
 
     Ok(key)
 }
