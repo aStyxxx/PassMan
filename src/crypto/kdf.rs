@@ -18,3 +18,12 @@ fn configure_argon2() -> Result<Argon2<'static>, argon2::Error> {
 
     Ok(Argon2::new(Algorithm::Argon2id, Version::V0x13, params))
 }
+
+pub fn derive_key(master_password: &[u8], salt: &[u8; 16]) -> Result<[u8; 32], argon2::Error> {
+    let argon2 = configure_argon2()?;
+    let mut key = [0u8; KEY_LENGTH];
+
+    argon2.hash_password_into(master_password, salt, &mut key,)?;
+
+    Ok(key)
+}
