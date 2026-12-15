@@ -1,7 +1,4 @@
-use rust_practise::crypto::kdf::{
-    generate_salt,
-    derive_key,
-};
+use rust_practise::crypto::kdf::{derive_key, generate_salt};
 
 #[test]
 fn test_generate_salt_randomness() {
@@ -20,7 +17,7 @@ fn test_generate_salt_length() {
 
 #[test]
 fn test_derive_key_length() {
-    let master_password =  b"test_password";
+    let master_password = b"test_password";
     let salt = generate_salt().unwrap();
 
     let key = derive_key(master_password, &salt);
@@ -34,13 +31,13 @@ fn test_derive_key_deterministic() {
     let salt = generate_salt().unwrap();
 
     let key1 = derive_key(master_password, &salt).unwrap();
-    let key2 = derive_key(master_password,&salt).unwrap();
+    let key2 = derive_key(master_password, &salt).unwrap();
 
     assert_eq!(key1, key2);
 }
 
 #[test]
-fn test_derive_key_different_passwords(){
+fn test_derive_key_different_passwords() {
     let master_password1 = b"test_password1";
     let master_password2 = b"test_password2";
     let salt = generate_salt().unwrap();
@@ -52,7 +49,7 @@ fn test_derive_key_different_passwords(){
 }
 
 #[test]
-fn test_derive_key_different_salts(){
+fn test_derive_key_different_salts() {
     let master_password = b"test_password";
     let salt1 = generate_salt().unwrap();
     let salt2 = generate_salt().unwrap();
