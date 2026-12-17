@@ -1,6 +1,6 @@
-use rust_practise::errors::VaultError;
-use rust_practise::models::entry::PasswordEntry;
-use rust_practise::models::vault::Vault;
+use passman::errors::VaultError;
+use passman::models::entry::PasswordEntry;
+use passman::models::vault::Vault;
 use uuid::Uuid;
 
 #[test]

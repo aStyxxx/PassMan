@@ -1,3 +1,5 @@
+use std::fmt;
+
 #[derive(Debug)]
 pub enum VaultError {
     EntryNotFound,
@@ -5,3 +7,40 @@ pub enum VaultError {
     EmptyUsername,
     EmptyPassword,
 }
+
+/// Represents errors that may occur during cryptographic operations.
+#[derive(Debug)]
+pub enum CryptoError {
+    SaltGenerationFailed,
+    NonceGenerationFailed,
+    KeyDerivationFailed,
+    EncryptionFailed,
+    DecryptionFailed,
+    Argon2ConfigurationFailed,
+}
+
+impl fmt::Display for CryptoError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            CryptoError::SaltGenerationFailed => {
+                write!(f, "Failed to generate salt")
+            }
+            CryptoError::NonceGenerationFailed => {
+                write!(f, "Failed to generate nonce")
+            }
+            CryptoError::KeyDerivationFailed => {
+                write!(f, "Failed to derive key")
+            }
+            CryptoError::EncryptionFailed => {
+                write!(f, "Failed to encrypt")
+            }
+            CryptoError::DecryptionFailed => {
+                write!(f, "Failed to decrypt")
+            }
+            CryptoError::Argon2ConfigurationFailed => {
+                write!(f, "Failed to configure Argon2id")
+            }
+        }
+    }
+}
+impl std::error::Error for CryptoError {}
