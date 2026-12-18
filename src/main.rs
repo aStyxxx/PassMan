@@ -11,7 +11,7 @@ fn main() {
         String::from("TestPassword123"),
     );
 
-    let id = entry.id;
+    let id = entry.id();
 
     // CREATE
     match vault.add_entry(entry) {
@@ -23,8 +23,8 @@ fn main() {
     // READ
     match vault.find_entry(id) {
         Some(entry) => {
-            println!("Found: {}", entry.service);
-            println!("Username: {}", entry.username);
+            println!("Found: {}", entry.service());
+            println!("Username: {}", entry.username());
         }
         None => println!("Entry not found"),
     }
@@ -37,19 +37,19 @@ fn main() {
         String::from("NewPassword123"),
     ) {
         Ok(()) => println!("Entry updated successfully"),
-        Err(error) => println!("Error: {:?}", error),
+        Err(error) => println!("Error: {}", error),
     }
 
     // Check updated entry
     if let Some(entry) = vault.find_entry(id) {
-        println!("Updated service: {}", entry.service);
-        println!("Updated username: {}", entry.username);
+        println!("Updated service: {}", entry.service());
+        println!("Updated username: {}", entry.username());
     }
 
     // DELETE
     match vault.delete_entry(id) {
         Ok(()) => println!("Entry deleted successfully"),
-        Err(error) => println!("Error: {:?}", error),
+        Err(error) => println!("Error: {}", error),
     }
 
     println!("Total entries: {}", vault.count());
@@ -57,6 +57,6 @@ fn main() {
     // ERROR HANDLING
     match vault.delete_entry(Uuid::new_v4()) {
         Ok(()) => println!("Entry deleted"),
-        Err(error) => println!("Error: {:?}", error),
+        Err(error) => println!("Error: {}", error),
     }
 }

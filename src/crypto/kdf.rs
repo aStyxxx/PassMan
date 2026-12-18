@@ -41,7 +41,7 @@ pub fn derive_key(
     master_password: &[u8],
     salt: &[u8; 16],
 ) -> Result<Zeroizing<[u8; 32]>, CryptoError> {
-    let argon2 = configure_argon2().map_err(|_| CryptoError::Argon2ConfigurationFailed)?;
+    let argon2 = configure_argon2()?;
     let mut key = Zeroizing::new([0u8; KEY_LENGTH]);
 
     argon2
