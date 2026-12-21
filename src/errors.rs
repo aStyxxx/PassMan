@@ -1,4 +1,7 @@
+use base64::DecodeError;
 use std::fmt;
+use std::fmt::write;
+use std::io::Error;
 
 #[derive(Debug)]
 pub enum VaultError {
@@ -69,3 +72,70 @@ impl fmt::Display for CryptoError {
     }
 }
 impl std::error::Error for CryptoError {}
+
+impl From<CryptoError> for StorageError {
+    fn from(error: CryptoError) -> Self {
+        Self::Crypto(error)
+    }
+}
+
+#[derive(Debug)]
+pub enum StorageError {
+    DirectoryNotFound,
+    Io(std::io::Error),
+    Serialization(serde_json::Error),
+    Deserialization(serde_json::Error),
+    InvalidFormat,
+    UnsupportedVersion(u32),
+    Crypto(CryptoError),
+    Base64(base64::DecodeError),
+    FileTooLarge,
+}
+
+impl fmt::Display for StorageError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            StorageError::DirectoryNotFound => {
+                write!(f, "Failed to determine application directory")
+            }
+            StorageError::Io(error) => {
+                write!(f, "I/O error: {error}")
+            }
+            StorageError::Serialization(error) => {
+                write!(f, "Failed to serialize data. Error type {error}")
+            }
+            StorageError::Deserialization(error) => {
+                write!(f, "Failed to deserialize data. Error type {error}")
+            }
+            StorageError::InvalidFormat => {
+                write!(f, "Incorrect data structure or field length")
+            }
+            StorageError::UnsupportedVersion(version) => {
+                write!(f, "Unsupported vault version: {version}")
+            }
+            StorageError::Crypto(error) => {
+                write!(f, "Crypto error: {error}")
+            }
+            StorageError::Base64(error) => {
+                write!(f, "Base error: {error}")
+            }
+            StorageError::FileTooLarge => {
+                write!(f, "Maximum file size exceeded")
+            }
+        }
+    }
+}
+
+impl std::error::Error for StorageError {}
+
+impl From<std::io::Error> for StorageError {
+    fn from(error: std::io::Error) -> Self {
+        Self::Io(error)
+    }
+}
+
+impl From<base64::DecodeError> for StorageError {
+    fn from(error: base64::DecodeError) -> Self {
+        Self::Base64(error)
+    }
+}

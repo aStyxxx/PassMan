@@ -43,7 +43,6 @@ fn main() {
     // Check updated entry
     if let Some(entry) = vault.find_entry(id) {
         println!("Updated service: {}", entry.service());
-        println!("Updated username: {}", entry.username());
     }
 
     // DELETE
