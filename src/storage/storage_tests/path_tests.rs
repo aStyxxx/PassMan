@@ -1,4 +1,4 @@
-use passman::storage::{app_dir, vault_path};
+use crate::storage::path::{app_dir, vault_path};
 use std::ffi::OsStr;
 
 #[test]

@@ -4,4 +4,5 @@ mod format;
 
 mod path;
 
-pub use path::{app_dir, vault_path};
+#[cfg(test)]
+mod storage_tests;
