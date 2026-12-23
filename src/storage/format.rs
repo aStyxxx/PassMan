@@ -4,8 +4,6 @@ use serde::{Deserialize, Serialize};
 
 const VAULT_VERSION: u32 = 1;
 
-// after test uncomment
-
 #[derive(Serialize, Deserialize)]
 pub(super) struct EncryptedVault {
     pub(super) version: u32,
@@ -21,7 +19,7 @@ pub(super) struct DecodedVault {
 }
 
 impl EncryptedVault {
-    pub fn new(salt: &[u8; 16], nonce: &[u8; 24], ciphertext: &[u8]) -> Self {
+    pub(super) fn new(salt: &[u8; 16], nonce: &[u8; 24], ciphertext: &[u8]) -> Self {
         Self {
             version: VAULT_VERSION,
             salt: STANDARD.encode(salt),
@@ -30,7 +28,7 @@ impl EncryptedVault {
         }
     }
 
-    pub fn decode(&self) -> Result<DecodedVault, StorageError> {
+    pub(super) fn decode(&self) -> Result<DecodedVault, StorageError> {
         if self.version != VAULT_VERSION {
             return Err(StorageError::UnsupportedVersion(self.version));
         }
