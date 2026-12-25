@@ -1,39 +1,35 @@
-use super::path::{app_dir, vault_path};
 use crate::errors::StorageError;
 use std::fs;
 use std::fs::File;
 use std::io::{Read, Write};
 #[cfg(unix)]
 use std::os::unix::fs::{DirBuilderExt, PermissionsExt};
-use std::sync::mpsc::sync_channel;
-use std::u64::MAX;
+use std::path::Path;
 use tempfile::NamedTempFile;
 
-const MAX_FILE_SIZE: u64 = 10 * 1024 * 1024;
+pub(super) const MAX_FILE_SIZE: u64 = 10 * 1024 * 1024;
 
-pub(super) fn ensure_app_dir() -> Result<(), StorageError> {
-    let dir = app_dir()?;
-
+pub(super) fn ensure_app_dir(dir: &Path) -> Result<(), StorageError> {
     let mut builder = fs::DirBuilder::new();
     builder.recursive(true);
 
     #[cfg(unix)]
     builder.mode(0o700);
 
-    builder.create(&dir)?;
+    builder.create(dir)?;
 
     #[cfg(unix)]
-    fs::set_permissions(&dir, fs::Permissions::from_mode(0o700))?;
+    fs::set_permissions(dir, fs::Permissions::from_mode(0o700))?;
 
     Ok(())
 }
 
-pub(super) fn vault_exists() -> Result<bool, StorageError> {
-    Ok(vault_path()?.try_exists()?)
+pub(super) fn vault_exists(path: &Path) -> Result<bool, StorageError> {
+    Ok(path.try_exists()?)
 }
 
-pub(super) fn read_vault_file() -> Result<Vec<u8>, StorageError> {
-    let file = File::open(vault_path()?)?;
+pub(super) fn read_vault_file(path: &Path) -> Result<Vec<u8>, StorageError> {
+    let file = File::open(path)?;
 
     let mut buffer = Vec::new();
 
@@ -46,17 +42,17 @@ pub(super) fn read_vault_file() -> Result<Vec<u8>, StorageError> {
     Ok(buffer)
 }
 
-pub(super) fn write_vault_file(data: &[u8]) -> Result<(), StorageError> {
+pub(super) fn write_vault_file(path: &Path, data: &[u8]) -> Result<(), StorageError> {
     if data.len() as u64 > MAX_FILE_SIZE {
         return Err(StorageError::FileTooLarge);
     }
 
-    ensure_app_dir()?;
+    let dir = path
+        .parent()
+        .filter(|dir| !dir.as_os_str().is_empty())
+        .ok_or(StorageError::DirectoryNotFound)?;
 
-    let path = vault_path()?;
-    let dir = app_dir()?;
-
-    let mut temp_file = NamedTempFile::new_in(&dir)?;
+    let mut temp_file = NamedTempFile::new_in(dir)?;
 
     #[cfg(unix)]
     temp_file
