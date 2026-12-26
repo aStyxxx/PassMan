@@ -41,7 +41,7 @@ fn test_vault_exists_when_present() {
     let temp = tempdir().unwrap();
     let path = temp.path().join("passwords.vault");
 
-    let _ = fs::write(&path, b"test data");
+    fs::write(&path, b"test data");
 
     assert!(vault_exists(&path).unwrap());
 }
@@ -112,7 +112,7 @@ fn test_read_nonexistent_file() {
 #[test]
 fn test_write_file_too_large() {
     let temp = tempdir().unwrap();
-    let path = temp.path().join("password.vault");
+    let path = temp.path().join("passwords.vault");
 
     let data = vec![0u8; MAX_FILE_SIZE as usize + 1];
 
@@ -125,7 +125,7 @@ fn test_write_file_too_large() {
 #[test]
 fn test_read_file_too_large() {
     let temp = tempdir().unwrap();
-    let path = temp.path().join("password.vault");
+    let path = temp.path().join("passwords.vault");
 
     let data = vec![0u8; MAX_FILE_SIZE as usize + 1];
 
@@ -139,7 +139,7 @@ fn test_read_file_too_large() {
 #[test]
 fn test_file_at_max_size() {
     let temp = tempdir().unwrap();
-    let path = temp.path().join("password.vault");
+    let path = temp.path().join("passwords.vault");
 
     let data = vec![42u8; MAX_FILE_SIZE as usize];
 
@@ -153,7 +153,7 @@ fn test_file_at_max_size() {
 #[test]
 fn test_failed_write_preserves_existing_file() {
     let temp = tempdir().unwrap();
-    let path = temp.path().join("password.vault");
+    let path = temp.path().join("passwords.vault");
 
     let original_data = b"original data";
 
@@ -169,11 +169,11 @@ fn test_failed_write_preserves_existing_file() {
 
     assert_eq!(preserved_data, original_data);
 }
-
+#[cfg(unix)]
 #[test]
 fn test_file_permissions() {
     let temp = tempdir().unwrap();
-    let path = temp.path().join("password.vault");
+    let path = temp.path().join("passwords.vault");
 
     write_vault_file(&path, b"test data").unwrap();
 
@@ -195,4 +195,45 @@ fn test_directory_permissions() {
     let permissions = metadata.permissions().mode() & 0o777;
 
     assert_eq!(permissions, 0o700);
+}
+
+#[test]
+fn test_write_to_nonexistent_directory() {
+    let temp = tempdir().unwrap();
+    let path = temp.path().join("nonexistent").join("passwords.vault");
+
+    let result = write_vault_file(&path, b"test data");
+
+    assert!(
+        matches!(result, Err(StorageError::Io(error)) if error.kind() == std::io::ErrorKind::NotFound)
+    );
+
+    assert!(!path.exists());
+}
+
+#[test]
+fn test_ensure_app_dir_when_file_exists() {
+    let temp = tempdir().unwrap();
+    let dir = temp.path().join("PassMan");
+
+    fs::write(&dir, b"existing file").unwrap();
+
+    let result = ensure_app_dir(&dir);
+
+    assert!(matches!(result, Err(StorageError::Io(_))));
+    assert!(dir.is_file());
+    assert_eq!(fs::read(&dir).unwrap(), b"existing file");
+}
+
+#[test]
+fn test_write_read_empty_file() {
+    let temp = tempdir().unwrap();
+    let path = temp.path().join("passwords.vault");
+
+    write_vault_file(&path, b"").unwrap();
+
+    let result = read_vault_file(&path).unwrap();
+
+    assert!(path.is_file());
+    assert!(result.is_empty());
 }
