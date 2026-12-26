@@ -65,7 +65,7 @@ pub(super) fn write_vault_file(path: &Path, data: &[u8]) -> Result<(), StorageEr
     temp_file.persist(path).map_err(|e| e.error)?;
 
     #[cfg(unix)]
-    File::open(&dir)?.sync_all()?;
+    File::open(dir)?.sync_all()?;
 
     Ok(())
 }

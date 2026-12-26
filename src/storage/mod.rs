@@ -46,8 +46,8 @@ pub fn save_vault(vault: &Vault, master_password: &[u8]) -> Result<(), StorageEr
     save_vault_to_path(vault, master_password, &path)
 }
 
-fn load_vault_to_path(master_password: &[u8], path: &Path) -> Result<Vault, StorageError> {
-    let data = read_vault_file(&path)?;
+fn load_vault_from_path(master_password: &[u8], path: &Path) -> Result<Vault, StorageError> {
+    let data = read_vault_file(path)?;
 
     let encrypted_vault: EncryptedVault =
         serde_json::from_slice(&data).map_err(StorageError::Deserialization)?;
@@ -66,7 +66,7 @@ fn load_vault_to_path(master_password: &[u8], path: &Path) -> Result<Vault, Stor
 pub fn load_vault(master_password: &[u8]) -> Result<Vault, StorageError> {
     let path = vault_path()?;
 
-    load_vault_to_path(master_password, &path)
+    load_vault_from_path(master_password, &path)
 }
 
 pub fn vault_exists() -> Result<bool, StorageError> {
