@@ -1,3 +1,11 @@
+//! Encrypted vault storage for PassMan.
+//!
+//! Provides persistent storage using Argon2id for key derivation
+//! and XChaCha20-Poly1305 for authenticated encryption.
+//!
+//! Supports atomic file replacement, format version validation,
+//! and automatic zeroization of sensitive buffers.
+
 mod file;
 
 mod format;
@@ -37,6 +45,18 @@ fn save_vault_to_path(
     write_vault_file(path, &data)
 }
 
+/// Encrypts and saves the vault to the application data directory.
+///
+/// Generates a fresh salt and nonce for each save.
+/// Atomically replaces the existing vault file.
+///
+/// # Security
+/// The caller is responsible for providing a secure master password.
+/// Saving replaces the existing vault without verifying its password.
+///
+/// # Errors
+/// Returns a `StorageError` if directory creation, serialization,
+/// key derivation, encryption, or file writing fails.
 pub fn save_vault(vault: &Vault, master_password: &[u8]) -> Result<(), StorageError> {
     let dir = app_dir()?;
     ensure_app_dir(&dir)?;
@@ -63,12 +83,32 @@ fn load_vault_from_path(master_password: &[u8], path: &Path) -> Result<Vault, St
     Ok(vault)
 }
 
+/// Loads and decrypts the vault using the provided master password.
+///
+/// Validates the vault format and version before decryption.
+/// Restores and validates the vault entries after decryption.
+///
+/// # Security
+/// Authentication fails if the master password is incorrect
+/// or the encrypted data has been modified.
+///
+/// # Errors
+/// Returns a `StorageError` if file reading, format validation,
+/// key derivation, decryption, or deserialization fails.
 pub fn load_vault(master_password: &[u8]) -> Result<Vault, StorageError> {
     let path = vault_path()?;
 
     load_vault_from_path(master_password, &path)
 }
 
+/// Checks whether the vault path exists.
+///
+/// Returns `true` if the path exists, otherwise `false`.
+/// Does not validate the file contents.
+///
+/// # Errors
+/// Returns a `StorageError` if the vault path cannot be determined
+/// or its existence cannot be checked.
 pub fn vault_exists() -> Result<bool, StorageError> {
     let path = vault_path()?;
 

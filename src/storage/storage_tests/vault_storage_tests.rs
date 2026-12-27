@@ -184,7 +184,7 @@ fn test_load_vault_wrong_password() {
 fn test_no_plaintext_in_saved_file() {
     let temp = tempdir().unwrap();
     let path = temp.path().join("passwords.vault");
-    let master_password = b"unique_master_pasword_123";
+    let master_password = b"unique_master_password_123";
     let mut vault = Vault::new();
 
     let entry = PasswordEntry::new(
@@ -244,9 +244,9 @@ fn test_load_tampered_ciphertext() {
 
     decoded.ciphertext[0] ^= 1;
 
-    let templated = EncryptedVault::new(&decoded.salt, &decoded.nonce, &decoded.ciphertext);
+    let tampered = EncryptedVault::new(&decoded.salt, &decoded.nonce, &decoded.ciphertext);
 
-    let data = serde_json::to_vec(&templated).unwrap();
+    let data = serde_json::to_vec(&tampered).unwrap();
 
     fs::write(&path, data).unwrap();
 
